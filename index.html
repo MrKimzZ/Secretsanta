@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Secret Santa · จับฉลากของขวัญคริสต์มาส</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pine:#0F3D2E; --pine-2:#16503C; --cran:#B3202F; --gold:#E8B64C; --snow:#FBF7F0; --ink:#1E1A18;
+  --card:#FBF7F0; --card-ink:#1E1A18; --muted:#5b524c;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --card:#F3EDE2; --card-ink:#1E1A18; --muted:#5b524c; }
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--pine);color:var(--snow);font-family:"Prompt",system-ui,sans-serif;line-height:1.75;font-size:17px}
+h1,h2,h3{font-family:"Fraunces","Prompt",serif;line-height:1.15;margin:0}
+a{color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+main,header,footer{position:relative;z-index:1}
+.wrap{max-width:960px;margin:0 auto;padding:0 22px}
+nav{display:flex;gap:18px;justify-content:center;padding:18px 0;flex-wrap:wrap;font-weight:500}
+nav a{text-decoration:none;color:var(--snow);padding:4px 2px;border-bottom:2px solid transparent}
+nav a:hover{border-color:var(--gold)}
+.hero{text-align:center;padding:48px 0 72px}
+.tag{display:inline-block;background:var(--snow);color:var(--ink);padding:26px 44px 26px 54px;border-radius:6px 22px 22px 6px;position:relative;transform:rotate(-3deg);box-shadow:0 14px 30px rgba(0,0,0,.35);margin-bottom:34px}
+.tag::before{content:"";position:absolute;left:18px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--pine)}
+.tag::after{content:"";position:absolute;left:25px;top:50%;width:90px;height:3px;background:var(--cran);transform:translate(-100%,-50%) rotate(-12deg);transform-origin:right}
+.tag small{display:block;font-size:.85rem;color:var(--muted)}
+.tag b{font-family:"Fraunces",serif;font-size:clamp(2rem,6vw,3.4rem);color:var(--cran);font-weight:800}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);max-width:15em;margin:0 auto 18px}
+.hero p{max-width:34em;margin:0 auto 28px;color:#e6dfd0}
+.btn{display:inline-block;background:var(--cran);color:#fff;border:0;font:600 1rem "Prompt",sans-serif;padding:13px 28px;border-radius:999px;cursor:pointer;text-decoration:none}
+.btn:hover{background:#c92a3b}
+.btn.alt{background:transparent;border:2px solid var(--gold);color:var(--gold);margin-left:8px}
+section{padding:64px 0}
+section.light{background:var(--snow);color:var(--ink)}
+section.light a{color:var(--cran)}
+h2{font-size:clamp(1.7rem,4vw,2.4rem);margin-bottom:8px}
+.sub{color:#cfc7b6;margin:0 0 30px}
+.light .sub{color:var(--muted)}
+.cols{display:grid;grid-template-columns:1.2fr 1fr;gap:36px;align-items:start}
+.facts{background:var(--pine);color:var(--snow);border-radius:18px;padding:24px 26px}
+.facts h3{font-size:1.2rem;color:var(--gold);margin-bottom:8px}
+.facts ul{margin:0;padding-left:1.1em}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:30px}
+.rule{border-left:4px solid var(--cran);padding:2px 0 2px 14px}
+.rule h3{font-size:1.1rem;font-family:"Prompt",sans-serif;font-weight:600}
+.rule p{margin:4px 0 0;color:var(--muted);font-size:.95rem;line-height:1.6}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:14px}
+ol.steps li{counter-increment:s;background:var(--pine-2);border-radius:16px;padding:18px 20px 18px 74px;position:relative}
+ol.steps li::before{content:counter(s);position:absolute;left:18px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:var(--gold);color:var(--ink);font:800 1.2rem "Fraunces",serif;display:grid;place-items:center}
+ol.steps b{display:block;font-size:1.05rem}
+ol.steps span{color:#d8d0bf;font-size:.95rem}
+.app{background:var(--card);color:var(--card-ink);border-radius:24px;padding:30px;box-shadow:0 20px 40px rgba(0,0,0,.35);border-top:10px solid var(--cran)}
+.app h2{color:var(--pine)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row input{flex:1;min-width:180px;font:inherit;padding:12px 16px;border-radius:12px;border:2px solid #cdbfa9;background:#fff;color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0;min-height:42px}
+.chip{background:var(--pine);color:var(--snow);border-radius:999px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:6px}
+.chip button{background:rgba(255,255,255,.2);border:0;color:#fff;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:1rem;line-height:1}
+.hint{color:var(--muted);font-size:.92rem;margin:6px 0 0}
+.msg{color:var(--cran);font-weight:500;min-height:1.6em;margin:8px 0 0}
+#pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:18px 0}
+#pick button{font:500 1rem "Prompt",sans-serif;padding:14px;border-radius:14px;border:2px solid var(--pine);background:#fff;color:var(--pine);cursor:pointer}
+#pick button:hover{background:var(--pine);color:#fff}
+#pick button.done{opacity:.45;border-style:dashed}
+#reveal{background:var(--pine);color:var(--snow);border-radius:18px;padding:26px;text-align:center;margin-top:10px}
+#reveal .to{font-family:"Fraunces",serif;font-size:clamp(2rem,7vw,3rem);color:var(--gold);font-weight:800;margin:6px 0 14px;animation:pop .45s ease-out}
+@keyframes pop{from{transform:scale(.6) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
+.hidden{display:none}
+#qrbox svg{display:block;width:100%;height:auto}
+#gres .to{font-family:"Fraunces",serif;font-size:clamp(2rem,7vw,3rem);color:var(--gold);font-weight:800;margin:6px 0 14px;animation:pop .45s ease-out}
+.faq details{border-bottom:1px solid #d8cdb9;padding:14px 0}
+.faq summary{cursor:pointer;font-weight:600}
+.faq p{margin:8px 0 0;color:var(--muted)}
+footer{text-align:center;padding:36px 22px 48px;color:#cfc7b6}
+@media (max-width:720px){.cols{grid-template-columns:1fr}.btn.alt{margin:10px 0 0}}
+@media (prefers-reduced-motion:reduce){#snow{display:none}html{scroll-behavior:auto}#reveal .to{animation:none}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header>
+  <nav class="wrap" aria-label="เมนู">
+    <a href="#about">Secret Santa คืออะไร</a>
+    <a href="#how">วิธีใช้เว็บไซต์</a>
+    <a href="#draw">จับฉลากเลย</a>
+    <a href="#faq">คำถามที่พบบ่อย</a>
+  </nav>
+  <div class="wrap hero">
+    <div class="tag"><small>To: เพื่อนสักคนที่คุณไม่รู้</small><b>Secret Santa</b></div>
+    <h1>จับฉลากของขวัญคริสต์มาส ให้ทุกคนได้รับและได้ให้</h1>
+    <p>Draw names, keep the secret, and surprise someone this Christmas. เว็บนี้จับคู่ให้อัตโนมัติ ไม่ต้องใช้กระดาษ และไม่มีใครรู้ว่าใครจับใคร</p>
+    <a class="btn" href="#draw">เริ่มจับฉลาก</a><a class="btn alt" href="#about">อ่านก่อนเล่น</a>
+  </div>
+</header>
+
+<main>
+<section id="guest" class="hidden light">
+  <div class="wrap"><div class="app" style="max-width:560px;margin:0 auto">
+    <h2>ใครคือซานต้าลับของคุณ?</h2>
+    <p class="sub">กรอกชื่อของคุณให้ตรงกับที่ผู้จัดใส่ไว้</p>
+    <div class="row"><input id="gname" type="text" maxlength="30" placeholder="ชื่อของคุณ" aria-label="ชื่อของคุณ" autocomplete="off"><button class="btn" id="ggo" type="button">ดูผล</button></div>
+    <p class="msg" id="gmsg" role="status"></p>
+    <div id="gres" class="hidden" aria-live="polite" style="background:var(--pine);color:var(--snow);border-radius:18px;padding:26px;text-align:center;margin-top:10px">
+      <div id="gme"></div><div>คุณเป็นซานต้าลับของ</div><div class="to" id="gto"></div>
+      <div id="gbud" style="margin-bottom:14px;color:#e6dfd0"></div>
+      <button class="btn" id="ghide" type="button">ปิด และส่งต่อคนถัดไป</button>
+    </div>
+  </div></div>
+</section>
+
+<section id="about" class="light">
+  <div class="wrap">
+    <h2>Secret Santa คืออะไร?</h2>
+    <p class="sub">What is Secret Santa?</p>
+    <div class="cols">
+      <div>
+        <p>Secret Santa คือกิจกรรมแลกของขวัญในกลุ่มเพื่อน ครอบครัว หรือที่ทำงาน โดยแต่ละคนจะ<strong>จับฉลากได้ชื่อของคนหนึ่งคน</strong> และต้องเตรียมของขวัญให้คนนั้นแบบ<strong>ไม่เปิดเผยตัว</strong> จนกว่าจะถึงวันแลกของขวัญ</p>
+        <p>ข้อดีคือทุกคนได้รับของขวัญ 1 ชิ้นพอดี ไม่ต้องซื้อให้ทุกคน งบไม่บานปลาย และมีความสนุกตอนเดาว่า “ซานต้าลับ” ของเราคือใคร</p>
+        <p>In short: everyone gives one gift, everyone gets one gift, and nobody knows who their Santa is until the big reveal.</p>
+      </div>
+      <aside class="facts">
+        <h3>จำง่ายๆ</h3>
+        <ul>
+          <li>1 คน ซื้อของขวัญ 1 ชิ้น</li>
+          <li>1 คน ได้รับของขวัญ 1 ชิ้น</li>
+          <li>ไม่มีใครจับได้ชื่อตัวเอง</li>
+          <li>ตกลงงบประมาณร่วมกันก่อนเสมอ</li>
+        </ul>
+      </aside>
+    </div>
+    <div class="rules">
+      <div class="rule"><h3>ตั้งงบให้เท่ากัน</h3><p>เช่น 300–500 บาท เพื่อให้ของขวัญมีมูลค่าใกล้เคียงกัน</p></div>
+      <div class="rule"><h3>เก็บเป็นความลับ</h3><p>ห้ามบอกใครว่าจับได้ใคร จนกว่าจะถึงวันเปิดของขวัญ</p></div>
+      <div class="rule"><h3>เลือกจากใจ</h3><p>ลองถามความชอบของเขาแบบแนบเนียน แล้วเลือกของที่ใช้ได้จริง</p></div>
+      <div class="rule"><h3>ห่อให้สวย</h3><p>แปะป้ายชื่อผู้รับ แต่ไม่ต้องใส่ชื่อผู้ให้</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>วิธีใช้เว็บไซต์นี้</h2>
+    <p class="sub">How to use this website</p>
+    <ol class="steps">
+      <li><b>ใส่รายชื่อผู้เล่น</b><span>เลื่อนไปที่ส่วน “จับฉลากเลย” พิมพ์ชื่อแล้วกด Enter หรือกดปุ่มเพิ่ม ต้องมีอย่างน้อย 3 คน ลบชื่อที่ใส่ผิดได้ด้วยปุ่ม ×</span></li>
+      <li><b>กด “จับฉลาก”</b><span>ระบบสุ่มจับคู่ให้ทันที โดยไม่มีใครได้ชื่อตัวเอง และผลจะยังไม่แสดงบนหน้าจอ</span></li>
+      <li><b>หรือสร้าง QR Code</b><span>กด “สร้าง QR Code” ให้ทุกคนสแกนด้วยมือถือ กรอกชื่อของตัวเอง แล้วระบบจะบอกว่าคุณคือใครและต้องซื้อของขวัญให้ใคร</span></li>
+      <li><b>ส่งเครื่องต่อกันดู</b><span>แต่ละคนกดชื่อของตัวเอง ดูว่าได้ซื้อของขวัญให้ใคร แล้วกด “ปิด” เพื่อซ่อนผลก่อนส่งต่อให้คนถัดไป</span></li>
+      <li><b>จำชื่อแล้วเตรียมของขวัญ</b><span>ชื่อที่จับได้จะอยู่ในหน้านี้เท่านั้น หากรีเฟรชหน้า ผลจะหายและต้องจับใหม่ ให้จดชื่อไว้ก่อนปิดนะ</span></li>
+      <li><b>วันแลกของขวัญ</b><span>ทุกคนวางของขวัญไว้ด้วยกัน เปิดทีละชิ้น แล้วเดาว่าใครคือซานต้าลับของใคร</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="draw" class="light">
+  <div class="wrap">
+    <div class="app">
+      <h2>จับฉลากเลย</h2>
+      <p class="sub">Draw names</p>
+      <div id="setup">
+        <div class="row">
+          <input id="name" type="text" maxlength="30" placeholder="ชื่อผู้เล่น" aria-label="ชื่อผู้เล่น" autocomplete="off">
+          
+          <button class="btn" id="add" type="button">เพิ่มชื่อ</button>
+        </div>
+        <div class="chips" id="chips" aria-live="polite"></div>
+        <p class="hint" id="count">ยังไม่มีผู้เล่น เพิ่มอย่างน้อย 3 คนเพื่อเริ่ม</p>
+        <div class="row" style="margin-top:14px;align-items:center"><label for="budget" style="font-weight:500">งบของขวัญ</label><input id="budget" type="number" min="0" step="50" inputmode="numeric" placeholder="เช่น 500" style="max-width:160px;min-width:120px;flex:none"><span>บาท (ไม่ใส่ก็ได้)</span></div>
+        <p class="msg" id="msg" role="status"></p>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="qrgo" type="button">สร้าง QR Code ให้ทุกคนสแกน</button>
+          <button class="btn alt" id="go" type="button" style="color:var(--pine);border-color:var(--pine)">จับฉลากบนเครื่องนี้</button>
+          <button class="btn alt" id="clear" type="button" style="color:var(--cran);border-color:var(--cran)">ล้างรายชื่อ</button>
+        </div>
+      </div>
+      <div id="qrview" class="hidden" style="text-align:center">
+        <p>ให้ทุกคนสแกน QR Code นี้ด้วยมือถือ แล้วกรอกชื่อของตัวเองเพื่อดูว่าต้องซื้อของขวัญให้ใคร</p>
+        <div id="qrbox" style="background:#fff;border-radius:16px;padding:10px;max-width:360px;margin:0 auto"></div>
+        <p class="hint">สแกนไม่ได้? ส่งลิงก์นี้ให้เพื่อนแทน</p>
+        <input id="qrlink" readonly aria-label="ลิงก์สำหรับผู้เล่น" style="width:100%;font:inherit;font-size:.8rem;padding:10px;border-radius:10px;border:2px solid #cdbfa9;background:#fff;color:var(--ink)">
+        <p class="hint">รายชื่อและงบอยู่ในลิงก์นี้ ถ้าแก้รายชื่อต้องสร้าง QR Code ใหม่ และให้ทุกคนใช้ QR Code อันใหม่</p>
+        <button class="btn alt" id="qrback" type="button" style="color:var(--pine);border-color:var(--pine)">แก้ไขรายชื่อ</button>
+      </div>
+      <div id="game" class="hidden">
+        <p>จับฉลากเรียบร้อย กดชื่อของคุณเพื่อดูว่าต้องซื้อของขวัญให้ใคร</p>
+        <p id="budgetShow" style="font-weight:600;color:var(--cran);margin:0"></p>
+        <div id="pick"></div>
+        <div id="reveal" class="hidden" aria-live="polite">
+          <div id="who"></div>
+          <div>คุณเป็นซานต้าลับของ</div>
+          <div class="to" id="to"></div>
+          <div id="budgetReveal" style="margin-bottom:14px;color:#e6dfd0"></div>
+          <button class="btn" id="hide" type="button">ปิด และส่งต่อคนถัดไป</button>
+        </div>
+        <div class="row" style="margin-top:18px">
+          <button class="btn alt" id="again" type="button" style="color:var(--cran);border-color:var(--cran)">จับใหม่ทั้งหมด</button>
+          <button class="btn alt" id="back" type="button" style="color:var(--pine);border-color:var(--pine)">แก้ไขรายชื่อ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap faq">
+    <h2>คำถามที่พบบ่อย</h2>
+    <p class="sub">FAQ</p>
+    <details><summary>ใครจะรู้ผลการจับฉลากบ้าง?</summary><p>ผลถูกสร้างในเบราว์เซอร์ของเครื่องที่คุณใช้อยู่เท่านั้น ไม่มีการส่งไปที่อื่น และแต่ละคนเห็นเฉพาะผลของตัวเองตอนกดชื่อ</p></details>
+    <details><summary>ถ้ามีคนไม่อยากเล่นต่อ หรือมาเพิ่มทีหลังทำอย่างไร?</summary><p>กด “แก้ไขรายชื่อ” เพิ่มหรือลบชื่อ แล้วจับใหม่ทั้งหมด เพื่อให้ทุกคนยังได้รับของขวัญครบ</p></details>
+    <details><summary>ถ้าเล่นกันทางไกลใช้ได้ไหม?</summary><p>ได้ ให้คนจัดงานเป็นคนจับฉลาก แล้วส่งชื่อให้แต่ละคนทางข้อความส่วนตัว หรือแชร์หน้าจอตอนกดดูผลทีละคน</p></details>
+    <details><summary>ไอเดียของขวัญงบไม่เกิน 500 บาท</summary><p>เทียนหอม แก้วมัค ขนมหรือชาชุดเล็ก สมุดโน้ตสวยๆ ถุงเท้าลายคริสต์มาส หรือหนังสือเล่มเล็กที่เหมาะกับคนนั้น</p></details>
+  </div>
+</section>
+</main>
+
+<footer>Merry Christmas · สุขสันต์วันคริสต์มาส 🎄 ขอให้ทุกคนมีความสุขกับการให้และการรับ</footer>
+
+<script>
+(function(){
+  var names=[], pairs={}, shown={};
+  var $=function(i){return document.getElementById(i)};
+  var nameEl=$('name'),chips=$('chips'),msg=$('msg'),count=$('count');
+
+  function render(){
+    chips.innerHTML='';
+    names.forEach(function(n,i){
+      var c=document.createElement('span');c.className='chip';
+      var t=document.createElement('span');t.textContent=n;
+      var b=document.createElement('button');b.type='button';b.textContent='×';b.setAttribute('aria-label','ลบ '+n);
+      b.onclick=function(){names.splice(i,1);render()};
+      c.appendChild(t);c.appendChild(b);chips.appendChild(c);
+    });
+    count.textContent=names.length?('ผู้เล่น '+names.length+' คน'+(names.length<3?' (ต้องมีอย่างน้อย 3 คน)':'')):'ยังไม่มีผู้เล่น เพิ่มอย่างน้อย 3 คนเพื่อเริ่ม';
+  }
+  function add(){
+    var v=nameEl.value.trim();msg.textContent='';
+    if(!v){msg.textContent='พิมพ์ชื่อก่อนกดเพิ่ม';return}
+    if(names.some(function(n){return n.toLowerCase()===v.toLowerCase()})){msg.textContent='มีชื่อ “'+v+'” อยู่แล้ว ลองเพิ่มนามสกุลหรือชื่อเล่นต่อท้าย';return}
+    if(names.length>=30){msg.textContent='เพิ่มได้สูงสุด 30 คน';return}
+    names.push(v);nameEl.value='';render();nameEl.focus();
+  }
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+  function draw(){
+    var order=shuffle(names.slice());pairs={};shown={};
+    order.forEach(function(n,i){pairs[n]=order[(i+1)%order.length]});
+  }
+  function showPick(){
+    var p=$('pick');p.innerHTML='';
+    names.forEach(function(n){
+      var b=document.createElement('button');b.type='button';b.textContent=n;
+      if(shown[n])b.className='done';
+      b.onclick=function(){
+        $('who').textContent='สวัสดี '+n;$('to').textContent=pairs[n];
+        $('reveal').classList.remove('hidden');shown[n]=true;
+        $('reveal').scrollIntoView({behavior:'smooth',block:'center'});
+      };
+      p.appendChild(b);
+    });
+  }
+  $('add').onclick=add;
+  nameEl.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();add()}});
+  
+  $('clear').onclick=function(){names=[];msg.textContent='';render()};
+  $('go').onclick=function(){
+    if(names.length<3){msg.textContent='ต้องมีผู้เล่นอย่างน้อย 3 คนจึงจะจับฉลากได้';return}
+    msg.textContent='';draw();showPick();
+    var bv=Number($('budget').value);
+    var bt=bv>0?('งบของขวัญ '+bv.toLocaleString('th-TH')+' บาท'):'';
+    $('budgetShow').textContent=bt;$('budgetReveal').textContent=bt;
+    $('reveal').classList.add('hidden');
+    $('setup').classList.add('hidden');$('game').classList.remove('hidden');
+  };
+  $('hide').onclick=function(){$('reveal').classList.add('hidden');showPick()};
+  $('again').onclick=function(){draw();showPick();$('reveal').classList.add('hidden')};
+  $('back').onclick=function(){$('game').classList.add('hidden');$('setup').classList.remove('hidden');$('reveal').classList.add('hidden')};
+  render();
+
+  /* qr + guest */
+  var BASE=location.href.split('#')[0],G=null;
+  var enc=new TextEncoder(),dec=new TextDecoder();
+  function toHex(s){return Array.from(enc.encode(s)).map(function(b){return ('0'+b.toString(16)).slice(-2)}).join('')}
+  function fromHex(h){var a=[];for(var i=0;i<h.length;i+=2)a.push(parseInt(h.substr(i,2),16));return dec.decode(new Uint8Array(a))}
+  function rng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+  function seededPairs(list,seed){
+    var r=rng(seed),o=list.slice(),p={};
+    for(var i=o.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=o[i];o[i]=o[j];o[j]=t}
+    o.forEach(function(n,i){p[n]=o[(i+1)%o.length]});return p;
+  }
+  $('qrgo').onclick=function(){
+    if(names.length<3){msg.textContent='ต้องมีผู้เล่นอย่างน้อย 3 คนจึงจะสร้าง QR Code ได้';return}
+    msg.textContent='';
+    var seed=Math.floor(Math.random()*4294967294)+1,bv=Number($('budget').value);bv=bv>0?Math.floor(bv):0;
+    var link=BASE+'#s-'+seed.toString(16)+'-'+bv+'-'+names.map(toHex).join('-');
+    try{
+      var q=qrcode(0,'L');q.addData(link);q.make();
+      var n=q.getModuleCount(),m=4,s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(n+2*m)+' '+(n+2*m)+'" shape-rendering="crispEdges" role="img" aria-label="QR Code"><rect width="100%" height="100%" fill="#fff"/><path fill="#000" d="';
+      for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))s+='M'+(c+m)+' '+(r+m)+'h1v1h-1z';
+      $('qrbox').innerHTML=s+'"/></svg>';
+    }catch(err){msg.textContent='สร้าง QR Code ไม่สำเร็จ รายชื่ออาจยาวเกินไป ลองลดจำนวนคนหรือย่อชื่อ';return}
+    $('qrlink').value=link;
+    $('setup').classList.add('hidden');$('qrview').classList.remove('hidden');
+  };
+  $('qrback').onclick=function(){$('qrview').classList.add('hidden');$('setup').classList.remove('hidden')};
+  function parseHash(){
+    var m=/^#s-([0-9a-f]{1,8})-(\d+)((?:-(?:[0-9a-f]{2})+)+)$/.exec(location.hash);
+    if(!m)return null;
+    var list=m[3].slice(1).split('-').map(fromHex);
+    return list.length<3?null:{seed:parseInt(m[1],16),budget:parseInt(m[2],10),list:list};
+  }
+  function guest(){
+    G=parseHash();
+    $('guest').classList.toggle('hidden',!G);$('draw').classList.toggle('hidden',!!G);
+    $('gres').classList.add('hidden');
+    if(G)$('guest').scrollIntoView();
+  }
+  function showMine(){
+    if(!G)return;
+    var v=$('gname').value.trim().toLowerCase(),me=null;
+    G.list.forEach(function(n){if(n.toLowerCase()===v)me=n});
+    if(!me){$('gres').classList.add('hidden');$('gmsg').textContent=v?'ไม่พบชื่อนี้ในรายชื่อ ตรวจสอบตัวสะกดให้ตรงกับที่ผู้จัดใส่ไว้':'กรอกชื่อของคุณก่อน';return}
+    $('gmsg').textContent='';
+    $('gme').textContent='สวัสดี '+me;$('gto').textContent=seededPairs(G.list,G.seed)[me];
+    $('gbud').textContent=G.budget>0?('งบของขวัญ '+G.budget.toLocaleString('th-TH')+' บาท'):'';
+    $('gres').classList.remove('hidden');
+  }
+  $('ggo').onclick=showMine;
+  $('gname').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();showMine()}});
+  $('ghide').onclick=function(){$('gres').classList.add('hidden');$('gname').value='';$('gname').focus()};
+  addEventListener('hashchange',guest);guest();
+
+  /* snow */
+  var cv=$('snow'),cx=cv.getContext('2d'),W,H,fl=[];
+  function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+  size();addEventListener('resize',size);
+  for(var i=0;i<70;i++)fl.push({x:Math.random()*2000,y:Math.random()*1200,r:Math.random()*2.6+.8,s:Math.random()*.8+.3,d:Math.random()*6});
+  function tick(){
+    cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.75)';
+    fl.forEach(function(f){
+      f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.4;
+      if(f.y>H){f.y=-5;f.x=Math.random()*W}
+      if(f.x>W)f.x=0;
+      cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill();
+    });
+    requestAnimationFrame(tick);
+  }
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)tick();
+})();
+</script>
+</body>
+</html>
